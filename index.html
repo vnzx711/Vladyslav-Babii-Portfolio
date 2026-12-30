@@ -400,4 +400,27 @@ function rdraw(f){$("#rc").innerHTML=RC.map((r,i)=>({r,i,m:RM[i]})).filter(o=>o.
 $("#rt").innerHTML=RT.map((t,i)=>`<button data-f='${t[0]}' class='${i?'':'on'}'>${t[1]}</button>`).join('');
 $("#rt").onclick=e=>{const f=e.target.dataset.f;if(!f)return;document.querySelectorAll('#rt button').forEach(b=>b.classList.toggle('on',b==e.target));rdraw(f)};rdraw('all');
 $('#rc').onclick=e=>{const c=e.target.closest('.rcard');if(!c)return;const i=+c.dataset.i;if(CS[i]||RA[i]){e.preventDefault();ocase(i)}};
-</script></body></html>
+</script><style>
+.mx{position:fixed;z-index:60;display:none;border:0;cursor:pointer;font:700 15px Manrope,sans-serif;background:var(--fg);color:var(--bg);box-shadow:0 8px 28px #0008}
+#mxt{top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:48px;height:48px;border-radius:50%;font-size:22px}
+#mxb{bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);padding:14px 34px;border-radius:99px}
+body.mo .mx{display:block}body.mo{overflow:hidden}
+#mb{padding-bottom:92px;overscroll-behavior:contain}
+@media(max-width:700px){#modal{padding:8px}#mb{padding:22px 16px 92px;max-height:94vh}}
+#mb{overflow-x:hidden}@media(max-width:700px){#mb [style*="repeat(auto-fit"]{grid-template-columns:1fr!important}}
+</style>
+<button class="mx" id="mxt" aria-label="Закрити">✕</button><button class="mx" id="mxb">✕ Закрити</button>
+<script>
+(()=>{const m=document.getElementById('modal'),b=document.getElementById('mb');let open=false,pushed=false,y0=null,x0=0;
+const close=()=>m.classList.remove('on');
+document.getElementById('mxt').onclick=close;document.getElementById('mxb').onclick=close;
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+new MutationObserver(()=>{const on=m.classList.contains('on');if(on===open)return;open=on;document.body.classList.toggle('mo',on);
+if(on){b.scrollTop=0;try{history.pushState({m:1},'');pushed=true}catch(e){}}
+else{const l=document.getElementById('lv');if(l)l.replaceChildren();if(pushed){pushed=false;try{history.back()}catch(e){}}}}).observe(m,{attributes:true,attributeFilter:['class']});
+addEventListener('popstate',()=>{if(open&&pushed){pushed=false;close()}});
+b.addEventListener('touchstart',e=>{y0=b.scrollTop<=0&&e.touches.length===1?e.touches[0].clientY:null;x0=e.touches[0].clientX},{passive:true});
+b.addEventListener('touchend',e=>{if(y0===null)return;const t=e.changedTouches[0],dy=t.clientY-y0;if(dy>110&&Math.abs(t.clientX-x0)<80)close();y0=null},{passive:true});
+})();
+</script>
+</body></html>
